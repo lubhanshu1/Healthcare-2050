@@ -16,6 +16,7 @@ export default function ParticleView({ mode = "human", label = "3D particle mode
 
   useEffect(() => {
     const host = surface.current;
+    if (!("IntersectionObserver" in window) || !("ResizeObserver" in window)) return;
     let disposed = false, destroy;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;

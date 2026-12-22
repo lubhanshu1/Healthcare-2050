@@ -249,7 +249,7 @@ input {min-width:0;accent-color:var(--cyan)}
   .gate-body {grid-template-columns:1fr;}
   .gate-art {height:clamp(190px,52vw,310px)}
   .gate-art .particles {inset:0;min-height:0}
-  .gate-art .particle-surface {background-size:contain;background-position:15% center;mask-image:linear-gradient(transparent,#000 5%,#000 76%,transparent)}
+  .gate-art .particle-surface {background-size:contain;background-position:center;mask-image:linear-gradient(transparent,#000 5%,#000 76%,transparent)}
   .gate-art .scene-controls,.gate-art .scene-dna .scene-controls {bottom:7%;right:var(--pad)}
   .gate-art .scene-dna .scene-controls {left:50%;right:auto;transform:translateX(-50%);bottom:3%}
   .art-caption {bottom:auto;top:10%;left:auto;right:var(--pad);text-align:right}

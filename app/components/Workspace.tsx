@@ -25,7 +25,8 @@ export default function Workspace({children}:{children:ReactNode}) {
     try { setGuest(sessionStorage.getItem(demoKey)==="yes"); } catch {}
     if (!supabase) { setReady(true); return; }
     const {data:{subscription}} = supabase.auth.onAuthStateChange((event,session)=>{
-      if (event==="PASSWORD_RECOVERY") setRecover(true);
+      if (event==="PASSWORD_RECOVERY" || (event==="INITIAL_SESSION" && session?.user &&
+          new URLSearchParams(location.search).get("flow")==="recover")) setRecover(true);
       if (session?.user || event==="SIGNED_OUT") {
         setGuest(false);
         try { sessionStorage.removeItem(demoKey); } catch {}
@@ -40,6 +41,15 @@ export default function Workspace({children}:{children:ReactNode}) {
   function enterDemo() {
     try { sessionStorage.setItem(demoKey,"yes"); } catch {}
     setGuest(true);
+    setReady(true);
+  }
+  useEffect(()=>{
+    if (matrix && ready && !user && !guest) enterDemo();
+  },[matrix,ready,user,guest]);
+
+  function clearRecovery() {
+    if (new URLSearchParams(location.search).get("flow")==="recover") history.replaceState(null,"",location.pathname);
+    setRecover(false);
   }
   async function leave() {
     if (user && supabase) {
@@ -47,12 +57,12 @@ export default function Workspace({children}:{children:ReactNode}) {
       if (error) throw error;
     }
     try { sessionStorage.removeItem(demoKey); } catch {}
-    setGuest(false); setUser(null); setRecover(false);
+    setGuest(false); setUser(null); clearRecovery();
   }
   // The existing Matrix is an openly accessible simulation, including via direct links.
   if (!ready || recover || (!matrix && !user && !guest)) {
     return <Gateway key={recover?"recovery":"login"} ready={ready} recovery={recover}
-      explore={enterDemo} finish={()=>setRecover(false)} cancel={leave}/>;
+      explore={enterDemo} finish={clearRecovery} cancel={leave}/>;
   }
   const scope = user?.id ?? "demo";
   return <Account.Provider value={{user,leave}}>
@@ -89,7 +99,7 @@ function Gateway({ready,recovery,explore,finish,cancel}:{
     const redirect=window.location.origin+"/";
     try {
       if (mode==="forgot") {
-        const {error}=await auth.resetPasswordForEmail(address,{redirectTo:redirect});
+        const {error}=await auth.resetPasswordForEmail(address,{redirectTo:redirect+"?flow=recover"});
         if(error) throw error;
         select("sent");
       } else if (update) {
@@ -122,7 +132,7 @@ function Gateway({ready,recovery,explore,finish,cancel}:{
   const disabled=!ready||pending;
   return <main className="gateway">
     <header className="gateway-bar"><Brand/>{!update &&
-      <button disabled={disabled} className="hc-button pill" onClick={explore}><Icon name="play"/>Explore demo</button>}
+      <button disabled={pending} className="hc-button pill" onClick={explore}><Icon name="play"/>Explore demo</button>}
     </header>
     <div className="gate-body">
       <div className="gate-art">

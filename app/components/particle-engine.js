@@ -100,7 +100,8 @@ export async function mount(host, mode, portrait, cancelled) {
   const sample = portrait ? await samplePortrait(portrait) : null;
   if (cancelled()) return null;
   const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", {alpha:true, powerPreference:"low-power"});
+  let gl = null;
+  try { gl = canvas.getContext("webgl2", {alpha:true, powerPreference:"low-power"}); } catch { /* Use the software renderer. */ }
   const compact = matchMedia("(max-width: 720px)").matches;
   const count = gl ? (compact ? 11500 : 26500) : 2600;
   const data = makeCloud(mode,count,sample);
