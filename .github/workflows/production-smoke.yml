@@ -44,12 +44,12 @@ jobs:
           cd "$RUNNER_TEMP/auth-test"
           supabase init
           supabase start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
-      - name: Install from the production lockfile
+      - name: Install production dependencies with npm install as on Vercel
         run: |
           cp tests/account-cycle.mjs "$RUNNER_TEMP/auth-test/"
           npm install --prefix "$RUNNER_TEMP/auth-test" --no-audit --no-fund --ignore-scripts playwright@1.56.1
           cd deployed
-          npm ci --no-audit --no-fund
+          npm install --no-audit --no-fund
       - name: Sign up and verify a fresh session in Chrome
         working-directory: deployed
         env:
