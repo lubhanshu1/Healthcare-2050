@@ -21,3 +21,35 @@ jobs:
           google-chrome --version
       - name: Check the public sign-in page, signup validation and demo Matrix
         run: node "$RUNNER_TEMP/portal/production-smoke.mjs"
+  accounts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: f5aff618ae8e927e9d14299a0a639bab81cc6397
+          path: deployed
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.7.0
+      - name: Boot a disposable local Supabase Auth instance
+        run: |
+          mkdir -p "$RUNNER_TEMP/auth-test"
+          cd "$RUNNER_TEMP/auth-test"
+          supabase init
+          supabase start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - name: Install from the production lockfile
+        run: |
+          cp tests/account-cycle.mjs "$RUNNER_TEMP/auth-test/"
+          npm install --prefix "$RUNNER_TEMP/auth-test" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          cd deployed
+          npm ci --no-audit --no-fund
+      - name: Sign up and verify a fresh session in Chrome
+        working-directory: deployed
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: node "$RUNNER_TEMP/auth-test/account-cycle.mjs"

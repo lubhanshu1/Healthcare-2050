@@ -18,6 +18,7 @@ try {
   await link("Access Secure Matrix").waitFor();
   await button("Explore demo").waitFor();
   ok("Production domain renders the new gateway and Matrix link");
+  await page.locator(".auth-fields .primary:enabled").waitFor();
   const demo = await button("Sign in to demo").isVisible();
   if (demo) ok("Demo-only form: missing production Supabase configuration");
   else {
@@ -41,6 +42,17 @@ try {
     const code=await res.json().then(v=>v.error_code || v.code).catch(()=>null);
     ok("Login endpoint status "+res.status()+" and invalid_credentials="+(code==="invalid_credentials"));
     await page.getByRole("alert").waitFor();
+    const endpoint=new URL(res.url());
+    const key=res.request().headers().apikey;
+    if (key?.startsWith("sb_publishable_") && endpoint.hostname.endsWith(".supabase.co")) {
+      const settings=await page.request.get(endpoint.origin+"/auth/v1/settings",{headers:{apikey:key}});
+      if(settings.ok()) {
+        const config=await settings.json();
+        ok("Live email provider="+config.external?.email+" signup disabled="+config.disable_signup+" mail auto-confirm="+config.mailer_autoconfirm);
+        assert.notEqual(config.disable_signup,true);
+        assert.notEqual(config.external?.email,false);
+      }
+    }
     assert.ok([400,422].includes(res.status()));
     await button("Forgot password?").click();
     await page.getByRole("heading",{name:"Reset password"}).waitFor();
