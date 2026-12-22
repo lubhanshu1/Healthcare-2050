@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { strict as assert } from "node:assert";
 import { randomUUID } from "node:crypto";
 const url = "https://lubhanshu-2050.vercel.app";
-const browser = await chromium.launch();
+const browser = await chromium.launch({channel:"chrome"});
 const page = await browser.newPage({viewport:{width:1440,height:940}});
 const button = name=>page.getByRole("button",{name,exact:true});
 const link = name=>page.getByRole("link",{name,exact:true});
@@ -11,6 +11,7 @@ function ok(line) { console.log("::notice::" + line); }
 page.setDefaultTimeout(15000);
 try {
   const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  ok("Production HTTP "+response.status()+" on original hostname="+(new URL(page.url()).origin===url));
   assert.equal(response.status(), 200);
   assert.equal(new URL(page.url()).origin, url);
   await page.getByRole("heading",{name:"Welcome back"}).waitFor();
