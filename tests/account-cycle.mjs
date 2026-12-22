@@ -50,7 +50,22 @@ try {
   const reply=await signup;
   console.log("::notice::Isolated signup HTTP "+reply.status());
   assert.ok(reply.ok());
+  await page.getByRole("heading",{name:"Check your inbox"}).waitFor();
+  const mailbox = "http://127.0.0.1:54324/api/v1";
+  let id;
+  for(let i=0;i<15;i++) {
+    const inbox = await (await fetch(mailbox + "/messages")).json();
+    id=inbox.messages.find(m=>m.To.some(address=>address.Address===user))?.ID;
+    if(id) break;
+    await new Promise(resolve=>setTimeout(resolve,600));
+  }
+  assert.ok(id,"Expected a registration confirmation in local Mailpit");
+  const message=await (await fetch(mailbox+"/message/"+id)).json();
+  const verifyLink = message.HTML.match(/href="([^"]*\/auth\/v1\/verify[^"]*)"/i)?.[1]?.replaceAll("&amp;","&");
+  assert.ok(verifyLink && ["127.0.0.1","localhost"].includes(new URL(verifyLink).hostname));
+  await page.goto(verifyLink).catch(()=>{ throw Error("The local confirmation did not redirect."); });
   await dashboard();
+  console.log("::notice::Local email confirmation arrived, verified and opened the dashboard");
   await page.reload();
   await dashboard();
   await out();

@@ -43,6 +43,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/auth-test"
           cd "$RUNNER_TEMP/auth-test"
           supabase init
+          sed -i -E '/^\[auth.email\]/,/^\[/{s/^enable_confirmations = false/enable_confirmations = true/;}' supabase/config.toml
+          sed -i -E 's|^site_url = .*|site_url = "http://127.0.0.1:3161"|; s|^additional_redirect_urls = .*|additional_redirect_urls = ["http://127.0.0.1:3161/**"]|' supabase/config.toml
+          grep -q '^enable_confirmations = true' supabase/config.toml
           supabase start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
       - name: Install production dependencies with npm install as on Vercel
         run: |
