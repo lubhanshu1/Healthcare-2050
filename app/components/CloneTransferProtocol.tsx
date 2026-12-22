@@ -1,7 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function CloneTransferProtocol() {
+    const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+    useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
     const [transferring, setTransferring] = useState(false);
     const [progress, setProgress] = useState(0);
     const [complete, setComplete] = useState(false);
@@ -29,7 +31,7 @@ export function CloneTransferProtocol() {
         setLogs(["[SYSTEM]: Starting local digital-twin simulation..."]);
 
         let current = 0;
-        const interval = setInterval(() => {
+        const interval = timer.current = setInterval(() => {
             current += Math.random() * 12;
 
             if (current > 30 && current < 40) {
@@ -57,24 +59,24 @@ export function CloneTransferProtocol() {
             <div className="border border-gray-400">
                 {/* Layer Selection */}
                 <div className="flex border-b border-gray-400">
-                    <div
+                    <button type="button" disabled={transferring} aria-pressed={layers.genomic}
                         onClick={() => toggleLayer('genomic')}
                         className={`flex-1 border-r border-gray-400 p-2 cursor-pointer transition-colors ${layers.genomic ? 'bg-cyan-900/30 text-cyan-300' : 'hover:bg-gray-900'}`}
                     >
                         [{layers.genomic ? 'X' : ' '}] GENOMIC BASE
-                    </div>
-                    <div
+                    </button>
+                    <button type="button" disabled={transferring} aria-pressed={layers.metabolic}
                         onClick={() => toggleLayer('metabolic')}
                         className={`flex-1 border-r border-gray-400 p-2 cursor-pointer transition-colors ${layers.metabolic ? 'bg-cyan-900/30 text-cyan-300' : 'hover:bg-gray-900'}`}
                     >
                         [{layers.metabolic ? 'X' : ' '}] REAL-TIME VITALS
-                    </div>
-                    <div
+                    </button>
+                    <button type="button" disabled={transferring} aria-pressed={layers.neural}
                         onClick={() => toggleLayer('neural')}
                         className={`flex-1 p-2 cursor-pointer transition-colors ${layers.neural ? 'bg-purple-900/30 text-purple-300' : 'hover:bg-gray-900'}`}
                     >
                         [{layers.neural ? 'X' : ' '}] NEURAL LAYER (SIMULATED)
-                    </div>
+                    </button>
                 </div>
 
                 {/* Progress Bar Area */}
