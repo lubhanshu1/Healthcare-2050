@@ -31,10 +31,12 @@ Open [the local app](http://localhost:3000). Run `npm run build` to check the Ne
 
 ## Optional account sign-in
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in your deployment or an untracked `.env.local`. Existing `NEXT_PUBLIC_SUPABASE_ANON_KEY` configurations also work. Keep privileged keys out of the browser and the repository. Rebuild after changing these values.
+The original production domain uses the healthcare-2050 public browser configuration. It is restricted by origin in the app. Database privileges are enforced independently. Other origins default to demo access without configuration.
+
+To override the public configuration or connect a different deployment, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in your deployment or an untracked `.env.local`. Existing `NEXT_PUBLIC_SUPABASE_ANON_KEY` configurations also work. Keep privileged keys out of the browser and the repository. Rebuild after changing these values.
 
 Enable email authentication and allow the app's root URL and its `/?flow=recover` URL as redirects for confirmation and recovery. For [passkeys](https://supabase.com/docs/guides/auth/passkeys), configure the relying party and trusted origins in Supabase. Sign in with email first, open the account avatar and select **Add a passkey**.
 
 Without a configured client the form displays read-only sample credentials and opens the demo. With a configured client, email and passkey actions call Supabase Auth. **Explore demo** remains available separately.
 
-The simulation stores entries locally in the browser, with separate storage keys for signed-in users and the original demo keys for guests. Signing out leaves local simulation entries on the device. This is unsuitable for real patient data. The role selector filters sample content only.
+Browser roles have no SELECT or INSERT privileges for `public.diagnostic_ledger`. The simulation stores entries locally in the browser, with separate storage keys for signed-in users and the original demo keys for guests. Signing out leaves local simulation entries on the device. This is unsuitable for real patient data. The role selector filters sample content only.

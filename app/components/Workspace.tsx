@@ -80,7 +80,7 @@ function Gateway({ready,recovery,explore,finish,cancel}:{
   const [pending,setPending]=useState(false);
   const [notice,setNotice]=useState("");
   const [scene,setScene]=useState("human");
-  const demo = !supabase;
+  const demo = ready && !supabase;
   const login=mode==="login", update=mode==="update", sent=mode==="sent";
   const headings = {
     login:["Welcome back",demo?"Use the sample account to explore the simulations.":"Sign in to your simulation workspace.","Sign in"],
