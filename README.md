@@ -1,35 +1,40 @@
-# Healthcare Civilization 2050 🌍🧬
+# Healthcare Civilization 2050
 
-An advanced, interactive Next.js matrix visualizing a planetary and interplanetary healthcare architecture. Built as a proof-of-concept for decentralized, quantum-assisted medical telemetry.
+An educational Next.js simulation by Lubhanshu. Use fictional measurements only. The visualisations and reference comparisons are illustrative. They do not diagnose conditions or operate medical devices.
 
-## System Architecture
+## Explore the workspace
 
-This platform operates across a 5-Scale Multi-Twin Matrix, featuring zero-trust node routing and real-time biological simulations. 
+Select **Explore demo** to open the dashboard without a Supabase account. The digital twin has three sample activity scenarios. Use the simulation labs for digital humans, QML diagnostics, swarm medicine and infrastructure. Clinical contains follow-up, role-filtered demonstration records and sample report exports. Research contains the original publications and architect profile.
 
-* **QML Diagnostics Engine:** Simulates Quantum Machine Learning telemetry to project cellular degradation and lifespan metrics.
-* **Swarm Automaton:** A live HTML5 `<canvas>` simulation modeling Fokker-Planck chemotactic gradients, where medical nanobots actively hunt malignant pathogens.
-* **Federated Topology:** An interactive graph-theory visualizer routing encrypted data packets across terrestrial edge nodes and quantum relays.
-* **Digital Human Hologram:** A reactive SVG biometric scanner mapping telomerase (TERT) and CRISPR-Cas12 modifications in real-time.
-* **Secure Matrix Core:** A Three.js 3D global node visualizer executing Center-of-Tree pathfinding and Hamiltonian circuits for deep space telemetry.
+Drag a particle model or use arrow keys to rotate it. Use plus and minus to zoom, Space to toggle motion, and Home to reset the view. The renderer respects reduced-motion preferences, pauses offscreen and falls back to software rendering if WebGL 2 is unavailable.
 
-## Technical Stack
-* **Framework:** React / Next.js (App Router)
-* **Graphics & Simulation:** Three.js, HTML5 Canvas API, SVG Animations
-* **Styling:** Autonomous Inline Architecture (Cache-Resistant)
-* **State Management:** React Hooks (`useState`, `useEffect`, `useRef`), Browser `localStorage` for persistent diagnostic ledgers.
+## Access Secure Matrix
 
-## Initialization Sequence
+Use **Access Secure Matrix** on the sign-in page or dashboard, or open `/matrix` directly. Enter a fictional phrase such as `orbit`, select **Initiate Handshake**, then **Enter Network**. This public demonstration does not authenticate users or grant security clearance.
 
-To run the matrix locally on your node:
+| Station | Tools |
+| --- | --- |
+| Earth | Biological, genomic, neural, behavioral and environmental twins, biometric and behavioral scanners, simulated layer mapping, sample telemetry and a console with `scan`, `analyze` and `clear` |
+| Moon | Dataset size, noise and correction sliders, classical and quantum timing estimates, cardiac and lipid scanners |
+| Mars | Nine-node Hamiltonian circuit with a selectable start, animated traversal, stop and replay |
 
-\`\`\`bash
-# 1. Install dependencies
-npm install
+## Run locally
 
-# 2. Boot the core server
+Use Node.js 22.14+ and npm. From the repository root, run the following commands.
+
+```sh
+npm ci
 npm run dev
-\`\`\`
-Access the gateway at [http://localhost:3000](http://localhost:3000).
+```
 
----
-*Architected by Lubhanshu | Secure Identifier: 25BCS10043*
+Open [the local app](http://localhost:3000). Run `npm run build` to check the Next.js production build. Run `node --experimental-strip-types --test tests/simulations.test.mjs` to test the route solver, scaling calculations and particle buffers.
+
+## Optional account sign-in
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in your deployment or an untracked `.env.local`. Existing `NEXT_PUBLIC_SUPABASE_ANON_KEY` configurations also work. Keep privileged keys out of the browser and the repository. Rebuild after changing these values.
+
+Enable email authentication and allow the app's root URL and its `/?flow=recover` URL as redirects for confirmation and recovery. For [passkeys](https://supabase.com/docs/guides/auth/passkeys), configure the relying party and trusted origins in Supabase. Sign in with email first, open the account avatar and select **Add a passkey**.
+
+Without a configured client the form displays read-only sample credentials and opens the demo. With a configured client, email and passkey actions call Supabase Auth. **Explore demo** remains available separately.
+
+The simulation stores entries locally in the browser, with separate storage keys for signed-in users and the original demo keys for guests. Signing out leaves local simulation entries on the device. This is unsuitable for real patient data. The role selector filters sample content only.

@@ -3,6 +3,7 @@ import SwarmScannerForm from "./SwarmScannerForm";
 
 const SwarmAutomaton = () => {
     const canvasRef = useRef(null);
+    const injection = useRef(false);
     const [isActive, setIsActive] = useState(false);
     const [metrics, setMetrics] = useState({ pathogens: 0, nanobots: 0 });
 
@@ -20,8 +21,16 @@ const SwarmAutomaton = () => {
             Array(rows).fill(null).map(() => (Math.random() > 0.95 ? 1 : 0))
         );
 
-        let animationId;
+        let timer;
+        injection.current = false;
         const updateGrid = () => {
+            if (injection.current) {
+                const cx = Math.floor(cols / 2), cy = Math.floor(rows / 2);
+                for (let x = -5; x < 5; x++) {
+                    for (let y = -5; y < 5; y++) grid[cx + x][cy + y] = 2;
+                }
+                injection.current = false;
+            }
             let next = grid.map(arr => [...arr]);
             let pCount = 0;
             let nCount = 0;
@@ -65,30 +74,14 @@ const SwarmAutomaton = () => {
 
             grid = next;
             setMetrics({ pathogens: pCount, nanobots: nCount });
-            animationId = requestAnimationFrame(() => setTimeout(updateGrid, 100)); // Throttle speed
+            timer = setTimeout(updateGrid, 100);
         };
 
         updateGrid();
-        return () => cancelAnimationFrame(animationId);
+        return () => clearTimeout(timer);
     }, [isActive]);
 
-    const deployNanobots = () => {
-        if (!canvasRef.current) return;
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d');
-        const resolution = 5;
-
-        // Inject nanobots directly into the center
-        const centerX = Math.floor((canvas.width / resolution) / 2);
-        const centerY = Math.floor((canvas.height / resolution) / 2);
-
-        ctx.fillStyle = '#0d9488';
-        for (let i = -5; i < 5; i++) {
-            for (let j = -5; j < 5; j++) {
-                ctx.fillRect((centerX + i) * resolution, (centerY + j) * resolution, resolution - 1, resolution - 1);
-            }
-        }
-    };
+    const deployNanobots = () => { injection.current = true; };
 
     return (
         <div style={{
@@ -98,8 +91,8 @@ const SwarmAutomaton = () => {
         }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(225,29,72,0.2)', paddingBottom: '16px', marginBottom: '20px' }}>
                 <div>
-                    <h2 style={{ fontSize: '1.6rem', fontWeight: 'bold', color: '#f43f5e', margin: '0 0 4px 0' }}>SWARM PROTOCOL: FOKKER-PLANCK</h2>
-                    <p style={{ fontSize: '0.75rem', color: '#be123c', letterSpacing: '2px', margin: 0 }}>LIVE CELLULAR AUTOMATON</p>
+                    <h2 style={{ fontSize: '1.6rem', fontWeight: 'bold', color: '#f43f5e', margin: '0 0 4px 0' }}>Swarm environment</h2>
+                    <p style={{ fontSize: '0.9rem', color: '#be123c', letterSpacing: '2px', margin: 0 }}>Cellular automaton</p>
                 </div>
                 <div style={{ textAlign: 'right', fontSize: '0.8rem' }}>
                     <div style={{ color: '#e11d48' }}>PATHOGENS: {metrics.pathogens}</div>
