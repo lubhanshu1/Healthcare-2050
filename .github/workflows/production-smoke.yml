@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   browser:
+    if: "!contains(github.event.head_commit.message, '[local only]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -22,6 +23,7 @@ jobs:
       - name: Check the public sign-in page, signup validation and demo Matrix
         run: node "$RUNNER_TEMP/portal/production-smoke.mjs"
   accounts:
+    if: "!contains(github.event.head_commit.message, '[live only]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:

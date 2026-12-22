@@ -41,7 +41,7 @@ try {
     const res=await reply;
     const code=await res.json().then(v=>v.error_code || v.code).catch(()=>null);
     ok("Login endpoint status "+res.status()+" and invalid_credentials="+(code==="invalid_credentials"));
-    await page.getByRole("alert").waitFor();
+    await page.locator(".auth-fields").getByRole("alert").waitFor();
     const endpoint=new URL(res.url());
     const key=res.request().headers().apikey;
     if (key?.startsWith("sb_publishable_") && endpoint.hostname.endsWith(".supabase.co")) {
