@@ -1,0 +1,23 @@
+name: Production UI smoke test
+on:
+  push:
+    branches: [codex/production-smoke-9056d56]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the isolated Chromium test runner
+        run: |
+          mkdir -p "$RUNNER_TEMP/portal"
+          cp tests/production-smoke.mjs "$RUNNER_TEMP/portal/"
+          cd "$RUNNER_TEMP/portal"
+          npm install --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium --only-shell
+      - name: Check the public sign-in page, signup validation and demo Matrix
+        run: node "$RUNNER_TEMP/portal/production-smoke.mjs"
